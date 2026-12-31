@@ -209,33 +209,21 @@ function usageWindowLabel(win, fallback) {
   return fallback;
 }
 
-function usageWindowName(win) {
-  const mins = Number(win?.mins ?? 0);
-  if (mins === 300) return "5 jam";
-  if (mins === 10080) return "7 hari";
-  if (mins >= 1440) return `${Math.round(mins / 1440)} hari`;
-  if (mins >= 60) return `${Math.round(mins / 60)} jam`;
-  return "batas";
-}
-
-function usageDetail(win, fallback) {
+function usageTip(win, fallback) {
   if (!win || !Number.isFinite(Number(win.pct))) return null;
   const pct = Math.max(0, Math.min(100, Math.round(Number(win.pct))));
   const reset = win.resetsAt ? ` · reset ${resetIn(win.resetsAt)}` : "";
-  return `${usageWindowName(win)} (${usageWindowLabel(win, fallback)}): ${pct}% terpakai · sisa ${100 - pct}%${reset}`;
+  return `${usageWindowLabel(win, fallback)} ${pct}%${reset}`;
 }
 
 function usageStrip(label, win) {
   if (!win || !Number.isFinite(Number(win.pct))) return div();
   const pct = Math.max(0, Math.min(100, Math.round(Number(win.pct))));
   const color = pct >= 90 ? P.orange : pct >= 70 ? P.yellow : P.lime;
-  const segments = Number(win.mins) === 10080 ? 7 : 5;
-  const filled = pct <= 0 ? 0 : Math.max(1, Math.min(segments, Math.round(segments * pct / 100)));
-  const cellWidth = segments === 7 ? 5 : 6;
+  const fill = Math.max(1, Math.round(40 * pct / 100));
   return h_flex().items_center().gap(4)
-    .child(h_flex().items_center().gap(2)
-      .children(Array.from({ length: segments }, (_, i) =>
-        div().w(cellWidth).h(8).border_1().border_color(P.ink).bg(i < filled ? color : P.gray))))
+    .child(h_flex().w(40).h(10).bg(P.gray).border_1().border_color(P.ink).items_center()
+      .when(pct > 0, (el) => el.child(div().h(6).w(fill).bg(color))))
     .child(mono(`${label} ${pct}%`, 10.5, (el) => el.font_weight(700)));
 }
 
@@ -1090,8 +1078,8 @@ export default class Inbox extends View {
     const syncLabel = this.githubLoading ? "MEMPERBARUI…" : this.githubAt ? `UPDATE TERAKHIR ${clockTime(this.githubAt)}` : "GITHUB BELUM SYNC";
     const codexTip = this.codex ? [
       `Codex${this.codex.plan ? ` · ${this.codex.plan}` : ""}`,
-      usageDetail(this.codex.primary, "5J"),
-      usageDetail(this.codex.secondary, "7H"),
+      usageTip(this.codex.primary, "5J"),
+      usageTip(this.codex.secondary, "7H"),
     ].filter(Boolean).join("\n") : "";
     const codexPill = this.codex
       ? h_flex().items_center().gap(6).px(8).py(4).bg(P.white).border_2().border_color(P.ink).cursor_pointer().tooltip(codexTip)
