@@ -195,14 +195,16 @@ function resetIn(ts) {
   const hours = Math.floor(mins / 60);
   const rest = mins % 60;
   if (hours < 48) return `${hours}j${rest ? ` ${rest}m` : ""}`;
-  return `${Math.floor(hours / 24)}h`;
+  const days = Math.floor(hours / 24);
+  const rem = hours % 24;
+  return `${days}h${rem ? ` ${rem}j` : ""}`;
 }
 
 function usageWindowLabel(win, fallback) {
   const mins = Number(win?.mins ?? 0);
   if (mins === 300) return "5J";
-  if (mins === 10080) return "7D";
-  if (mins >= 1440) return `${Math.round(mins / 1440)}D`;
+  if (mins === 10080) return "7H";
+  if (mins >= 1440) return `${Math.round(mins / 1440)}H`;
   if (mins >= 60) return `${Math.round(mins / 60)}J`;
   return fallback;
 }
@@ -213,7 +215,14 @@ function usageWindowName(win) {
   if (mins === 10080) return "7 hari";
   if (mins >= 1440) return `${Math.round(mins / 1440)} hari`;
   if (mins >= 60) return `${Math.round(mins / 60)} jam`;
-  return "window";
+  return "batas";
+}
+
+function usageDetail(win, fallback) {
+  if (!win || !Number.isFinite(Number(win.pct))) return null;
+  const pct = Math.max(0, Math.min(100, Math.round(Number(win.pct))));
+  const reset = win.resetsAt ? ` · reset ${resetIn(win.resetsAt)}` : "";
+  return `${usageWindowName(win)} (${usageWindowLabel(win, fallback)}): ${pct}% terpakai · sisa ${100 - pct}%${reset}`;
 }
 
 function usageStrip(label, win) {
@@ -995,7 +1004,7 @@ export default class Inbox extends View {
     const nav = h_flex().h(44).flex_none().px(11).gap(8).items_center().bg(P.paper)
       .border_b(3).border_color(P.ink)
       .child(hard(div(), div().size(23).flex().items_center().justify_center().bg(P.yellow)
-        .border_2().border_color(P.ink).font_weight(700).text_size(16).child("D"), 3))
+        .border_2().border_color(P.ink).font_weight(700).text_size(16).child("I"), 3))
       .child(div().font_weight(700).text_size(19).child("inbox."))
       .child(div().flex_1())
       .child(hard(div(), h_flex().px(8).py(4).gap(5).items_center().bg(P.yellow)
@@ -1077,15 +1086,15 @@ export default class Inbox extends View {
 
     const syncLabel = this.githubLoading ? "MEMPERBARUI…" : this.githubAt ? `UPDATE TERAKHIR ${clockTime(this.githubAt)}` : "GITHUB BELUM SYNC";
     const codexTip = this.codex ? [
-      `Codex${this.codex.plan ? ` ${this.codex.plan}` : ""}`,
-      this.codex.primary ? `${usageWindowName(this.codex.primary)}: ${this.codex.primary.pct}%${this.codex.primary.resetsAt ? ` · reset ${resetIn(this.codex.primary.resetsAt)}` : ""}` : null,
-      this.codex.secondary ? `${usageWindowName(this.codex.secondary)}: ${this.codex.secondary.pct}%${this.codex.secondary.resetsAt ? ` · reset ${resetIn(this.codex.secondary.resetsAt)}` : ""}` : null,
+      `Codex${this.codex.plan ? ` · ${this.codex.plan}` : ""}`,
+      usageDetail(this.codex.primary, "5J"),
+      usageDetail(this.codex.secondary, "7H"),
     ].filter(Boolean).join("\n") : "";
     const codexPill = this.codex
       ? h_flex().items_center().gap(6).px(8).py(4).bg(P.white).border_2().border_color(P.ink).cursor_pointer().tooltip(codexTip)
         .child(mono("CODEX", 11, (el) => el.font_weight(700)))
         .child(usageStrip(usageWindowLabel(this.codex.primary, "5J"), this.codex.primary))
-        .when(Boolean(this.codex.secondary), (el) => el.child(usageStrip(usageWindowLabel(this.codex.secondary, "7D"), this.codex.secondary)))
+        .when(Boolean(this.codex.secondary), (el) => el.child(usageStrip(usageWindowLabel(this.codex.secondary, "7H"), this.codex.secondary)))
       : this.codexError
         ? h_flex().items_center().px(8).py(4).bg(P.white).border_2().border_color(P.orange).cursor_pointer().tooltip(`Codex: ${this.codexError}`)
           .child(mono("CODEX ?", 11, (el) => el.font_weight(700)))
