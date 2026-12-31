@@ -170,7 +170,7 @@ function mono(text, size = 11, extra) {
 }
 
 function ghIcon(kind, size = 16) {
-  return svg(`mods/dashboard/${kind === "PR" ? "pr" : "issue"}.svg`).size(size).flex_none().text_color(P.ink);
+  return svg(`mods/inbox/${kind === "PR" ? "pr" : "issue"}.svg`).size(size).flex_none().text_color(P.ink);
 }
 
 function pulseDot() {
@@ -257,7 +257,7 @@ function linkedPrChip(pr, surface) {
   return h_flex().items_center().gap(3).px(4).py(1).bg(fill).border_2().border_color(P.ink)
     .font_family(MONO).font_weight(700).text_size(10).text_color(ink)
     .tooltip(`${pr.isDraft ? "Draft PR" : "PR"} #${pr.number} (${pr.state}): ${pr.title}`)
-    .child(svg("mods/dashboard/pr.svg").size(11).flex_none().text_color(ink))
+    .child(svg("mods/inbox/pr.svg").size(11).flex_none().text_color(ink))
     .child(`${pr.isDraft ? "DRAFT " : ""}#${pr.number}`);
 }
 
@@ -498,7 +498,7 @@ async function ghPrMeta(prs) {
   return meta;
 }
 
-export default class Dashboard extends View {
+export default class Inbox extends View {
   init(_props, cx) {
     this.sig = signature();
     this.github = { issuesCreated: [], issuesAssigned: [], prs: [], reviews: [] };
@@ -546,7 +546,7 @@ export default class Dashboard extends View {
     this.codexLoading = true;
     cx.spawn(async (cx) => {
       try {
-        const r = await exec("python3", [`${home()}/.config/herdr-app/mods/dashboard/codex_usage.py`], { timeout: 12000 });
+        const r = await exec("python3", [`${home()}/.config/herdr-app/mods/inbox/codex_usage.py`], { timeout: 12000 });
         if (r.code !== 0) throw new Error((r.stderr || "codex usage gagal").trim().split("\n").pop() || "codex usage gagal");
         const data = JSON.parse(r.stdout || "null");
         if (!data?.primary) throw new Error("rate limit Codex kosong");
@@ -929,10 +929,10 @@ export default class Dashboard extends View {
       body = v_flex().gap(10).child(description).when(Boolean(commentList), (el) => el.child(commentList));
     }
     const bodyWrap = div().flex_1().min_h(0).relative().bg(P.paper)
-      .child(v_flex().id("dashboard-detail-body").absolute().inset_0().p(12).overflow_y_scroll().child(body))
-      .child(Scrollbar.vertical("dashboard-detail-body").absolute().inset_0());
+      .child(v_flex().id("inbox-detail-body").absolute().inset_0().p(12).overflow_y_scroll().child(body))
+      .child(Scrollbar.vertical("inbox-detail-body").absolute().inset_0());
 
-    return v_flex().id("dashboard-detail").absolute().inset_0().p(8).bg(P.paper)
+    return v_flex().id("inbox-detail").absolute().inset_0().p(8).bg(P.paper)
       .on_click((_e, cx) => cx.stop_propagation())
       .child(v_flex().flex_1().min_h(0).bg(P.white).border_3().border_color(P.ink).overflow_hidden()
         .child(header)
@@ -1007,7 +1007,7 @@ export default class Dashboard extends View {
       const meta = kind === "PR" ? this.prMeta[issueKey(item)] ?? null : null;
       const running = runningWorktree(busy, item, kind, linked, meta);
       const runningTip = running === "working" ? " · agent sedang berjalan" : running === "done" ? " · agent selesai, belum dibuka" : "";
-      const iconPath = `mods/dashboard/${kind === "PR" ? "pr" : "issue"}.svg`;
+      const iconPath = `mods/inbox/${kind === "PR" ? "pr" : "issue"}.svg`;
       const icon = running === "working"
         ? svg(iconPath).size(15).flex_none().text_color("#22c55e").loop("opacity", { from: 0.45, to: 1, period: 1500 })
         : running === "done" ? svg(iconPath).size(15).flex_none().text_color("#22c55e")
@@ -1020,7 +1020,7 @@ export default class Dashboard extends View {
       const labels = Array.isArray(item.labels) ? item.labels.filter((label) => String(label?.name ?? "").trim()) : [];
       const shownLabels = labels.slice(0, 2);
       const moreLabels = labels.slice(2);
-      return h_flex().id(`dashboard-gh-${item.url}`).px(10).py(8).gap(8).items_start().flex_none()
+      return h_flex().id(`inbox-gh-${item.url}`).px(10).py(8).gap(8).items_start().flex_none()
         .border_b(1).border_color(P.ink).hover((s) => s.bg(P.gray)).cursor_pointer()
         .tooltip(`${item.url} · klik untuk detail${runningTip}`)
         .on_click((_e, cx) => this.openDetail(item, kind, cx))
@@ -1096,7 +1096,7 @@ export default class Dashboard extends View {
       .child(mono(syncLabel, 9.5, (el) => el.font_weight(600).when(Boolean(this.githubError), (x) => x.tooltip(this.githubError))))
       .child(div().flex_1())
       .when(Boolean(codexPill), (el) => el.child(codexPill))
-      .child(div().id("dashboard-sync").px(7).py(3).bg(P.yellow).border_2().border_color(P.ink)
+      .child(div().id("inbox-sync").px(7).py(3).bg(P.yellow).border_2().border_color(P.ink)
         .cursor_pointer().hover((s) => s.bg(P.lime)).tooltip("Refresh GitHub & Codex sekarang")
         .on_click((_e, cx) => {
           if (this.githubLoading) return;
@@ -1152,14 +1152,14 @@ export default class Dashboard extends View {
           .child(ghCard("prs", "PR saya", prs, P.orange, "PR"))
           .child(ghCard("reviews", "Perlu review PR", reviews, P.yellow, "PR", "PR yang meminta review saya")))));
 
-    return v_flex().id("dashboard").size_full().min_h(0).overflow_hidden()
+    return v_flex().id("inbox").size_full().min_h(0).overflow_hidden()
       .bg(P.paper).text_color(P.ink).text_size(13.5)
       .when(!bare, (el) => el.border_3().border_color(P.ink))
       .child(nav)
       .child(div().flex_1().min_h(0).relative()
-        .child(v_flex().id("dashboard-scroll").absolute().inset_0().overflow_y_scroll()
+        .child(v_flex().id("inbox-scroll").absolute().inset_0().overflow_y_scroll()
           .child(features))
-        .child(Scrollbar.vertical("dashboard-scroll").absolute().inset_0())
+        .child(Scrollbar.vertical("inbox-scroll").absolute().inset_0())
         .when(Boolean(this.detail), (el) => el.child(this.renderDetail(cx))));
   }
 }

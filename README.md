@@ -4,8 +4,8 @@ Konfigurasi dan kustomisasi Herdr untuk setup `jamzzz`: tema, layout, dan mod.
 
 ## Isi repo
 
-- `mods/dashboard/` — Inbox GitHub: daftar issue/PR per project, filter project, rekomendasi issue berikutnya, detail + komentar, aksi worktree, dan strip pemakaian Codex (`codex_usage.py`).
-- `mods/sheet-tabs-dashboard/` — varian tab bar untuk layout `jamzzz` (judul dan ikon tab Inbox).
+- `mods/inbox/` — Inbox GitHub: daftar issue/PR per project, filter project, rekomendasi issue berikutnya, detail + komentar, aksi worktree, dan strip pemakaian Codex (`codex_usage.py`).
+- `mods/sheet-tabs-inbox/` — varian tab bar untuk layout `jamzzz` (judul dan ikon tab Inbox).
 - `mods/sheet-side/` — sidebar: pengelompokan worktree per repo, status CI/agent, subagent, pesan per worktree, dan hapus worktree.
 - `mods/worktree/` — kelola worktree: buat, buka, hapus, bersihkan worktree lama, pilih agent, dan tutup space/agent saat worktree dihapus.
 - `mods/files/` — panel Files dengan tombol **Open in VS Code**.

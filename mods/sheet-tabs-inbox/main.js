@@ -66,7 +66,7 @@ export default class Tabs extends View {
     if (localStorage.getItem("inbox.default") !== "1") {
       const panels = savedPanels();
       let changed = false;
-      for (const id of Object.keys(panels)) if (panels[id] === null) { panels[id] = "dashboard"; changed = true; }
+      for (const id of Object.keys(panels)) if (panels[id] === null) { panels[id] = "inbox"; changed = true; }
       if (changed) localStorage.setItem("panels", JSON.stringify(panels));
       localStorage.setItem("inbox.default", "1");
     }
@@ -178,7 +178,7 @@ export default class Tabs extends View {
       const switching = this.space !== undefined;
       this.space = space.id;
       this.pending = null;
-      const want = stored === null ? null : enabled.includes(stored) ? stored : "dashboard";
+      const want = stored === null ? null : enabled.includes(stored) ? stored : "inbox";
       if (switching && want !== now) {
         this.showPanel(want, cx);
         return;
@@ -248,7 +248,7 @@ export default class Tabs extends View {
       if (active >= 0) this.scroll.scroll_to_item(active);
     }
     const basePanels = shared("workspace.panels") ?? ["files", "changes"];
-    const enabled = basePanels.includes("dashboard") ? basePanels : [...basePanels, "dashboard"];
+    const enabled = basePanels.includes("inbox") ? basePanels : [...basePanels, "inbox"];
     const windows = w?.platform === "windows";
     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
@@ -259,8 +259,8 @@ export default class Tabs extends View {
     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
     // Keep room for the active tab before giving any of it to the panels.
-    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0) + (enabled.includes("dashboard") ? 104 : 0);
-    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "dashboard").length * 32;
+    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0) + (enabled.includes("inbox") ? 104 : 0);
+    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes" || panel === "inbox").length * 32;
     const panelLabels = tabRoom >= 110 + panelWidths;
     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
     const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
@@ -276,7 +276,7 @@ export default class Tabs extends View {
     const sheetColor = (onSheet.find(p => p.zoomed) ?? (onSheet.length === 1 ? onSheet[0] : null))?.program_background ?? null;
     const sheetInk = sheetColor && inkOn(sheetColor);
     const closeInk = sheetColor && mix(sheetColor, sheetInk, 0.78);
-    const foot = side => svg(`mods/sheet-tabs-dashboard/foot-${side}.svg`).size(9).absolute().bottom(0).text_color(sheetColor ?? t.background);
+    const foot = side => svg(`mods/sheet-tabs-inbox/foot-${side}.svg`).size(9).absolute().bottom(0).text_color(sheetColor ?? t.background);
     const item = (c, i) => {
       const lead = allPanes.find(p => p.tab === c.id && p.program?.agent) ?? allPanes.find(p => p.tab === c.id);
       const program = lead?.program;
@@ -333,7 +333,7 @@ export default class Tabs extends View {
       .child(h_flex().id(`more-${side}`).h(22).px(7).items_center().rounded(11).text_size(11.5).font_medium()
         .bg(t.raised).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground))
         .accessibility_label(`${hidden.length} more tabs`).tooltip(`${hidden.length} more`)
-        .on_mouse_down("left", stop).on_click(() => openOverlay({ mod: "sheet-tabs-dashboard", kind: "popup", width: 220,
+        .on_mouse_down("left", stop).on_click(() => openOverlay({ mod: "sheet-tabs-inbox", kind: "popup", width: 220,
           height: Math.min(310, hidden.length * 31 + 10), props: { hidden } }))
         .child(side === "left" ? `‹ ${hidden.length}` : `${hidden.length} ›`));
     const rect = PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
@@ -379,7 +379,7 @@ export default class Tabs extends View {
       .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
         .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
         .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-        .when(panelIcons && enabled.includes("dashboard"), el => el.child(panelButton("dashboard", "Inbox", "mods/dashboard/inbox.svg")))
+        .when(panelIcons && enabled.includes("inbox"), el => el.child(panelButton("inbox", "Inbox", "mods/inbox/inbox.svg")))
         .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
           .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
           .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

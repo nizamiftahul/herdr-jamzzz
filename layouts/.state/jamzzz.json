@@ -307,7 +307,7 @@
             "id": "tabs",
             "type": "block",
             "content": {
-              "mod": "sheet-tabs-dashboard"
+              "mod": "sheet-tabs-inbox"
             },
             "size": {
               "px": 46.0
@@ -390,17 +390,17 @@
                             }
                           },
                           {
-                            "id": "dashboard",
+                            "id": "inbox",
                             "type": "block",
                             "content": {
-                              "mod": "dashboard",
+                              "mod": "inbox",
                               "props": {
                                 "bare": true
                               }
                             }
                           }
                         ],
-                        "active": "dashboard"
+                        "active": "inbox"
                       }
                     ],
                     "size": {
