@@ -1,0 +1,23 @@
+# Runtime state / local data
+/data/
+/telemetry/
+/update-notes-media/
+/*.sock
+/seen.json
+/shared.json
+/view.json
+/window.json
+/update-notes.json
+/installed.json
+/keys.json
+
+# App-managed files
+/AGENTS.md
+/gpui-kit.d.ts
+/herdr.d.ts
+/icons/
+/frame/
+
+# Mod dev artifacts
+mods/**/gpui-kit.d.ts
+mods/**/jsconfig.json
