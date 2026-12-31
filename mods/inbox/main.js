@@ -229,10 +229,13 @@ function usageStrip(label, win) {
   if (!win || !Number.isFinite(Number(win.pct))) return div();
   const pct = Math.max(0, Math.min(100, Math.round(Number(win.pct))));
   const color = pct >= 90 ? P.orange : pct >= 70 ? P.yellow : P.lime;
-  const fill = Math.max(1, Math.round(40 * pct / 100));
+  const segments = Number(win.mins) === 10080 ? 7 : 5;
+  const filled = pct <= 0 ? 0 : Math.max(1, Math.min(segments, Math.round(segments * pct / 100)));
+  const cellWidth = segments === 7 ? 5 : 6;
   return h_flex().items_center().gap(4)
-    .child(h_flex().w(40).h(10).bg(P.gray).border_1().border_color(P.ink).items_center()
-      .when(pct > 0, (el) => el.child(div().h(6).w(fill).bg(color))))
+    .child(h_flex().items_center().gap(2)
+      .children(Array.from({ length: segments }, (_, i) =>
+        div().w(cellWidth).h(8).border_1().border_color(P.ink).bg(i < filled ? color : P.gray))))
     .child(mono(`${label} ${pct}%`, 10.5, (el) => el.font_weight(700)));
 }
 
