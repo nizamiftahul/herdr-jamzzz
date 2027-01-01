@@ -759,7 +759,7 @@ export default class Inbox extends View {
     const d = this.detail;
     if (!d?.repoDir) return;
     openOverlay({
-      mod: "worktree", kind: "dialog", width: 520, height: 500,
+      mod: "worktree-edited", kind: "dialog", width: 520, height: 500,
       props: {
         folder: d.repoDir, action: "new", initial: d.suggestedBranch || "",
         agentPicker: true, task: worktreePrompt(d),

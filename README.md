@@ -6,10 +6,11 @@ Konfigurasi dan kustomisasi Herdr untuk setup `jamzzz`: tema, layout, dan mod.
 
 - `mods/inbox/` — Inbox GitHub: daftar issue/PR per project, filter project, rekomendasi issue berikutnya, detail + komentar, aksi worktree, dan strip pemakaian Codex (`codex_usage.py`).
 - `mods/sheet-tabs-inbox/` — varian tab bar untuk layout `jamzzz` (judul dan ikon tab Inbox).
-- `mods/sheet-side/` — sidebar: pengelompokan worktree per repo, status CI/agent, subagent, pesan per worktree, dan hapus worktree.
-- `mods/worktree/` — kelola worktree: buat, buka, hapus, bersihkan worktree lama, pilih agent, dan tutup space/agent saat worktree dihapus.
-- `mods/files/` — panel Files dengan tombol **Open in VS Code**.
-- `mods/new-menu/` — menu tambah item/space/worktree.
+- `mods/sheet-side-edited/` — clone personal sidebar: pengelompokan worktree per repo, status CI/agent, subagent, pesan per worktree, dan hapus worktree.
+- `mods/worktree-edited/` — clone personal kelola worktree: buat, buka, hapus, bersihkan worktree lama, pilih agent, dan tutup space/agent saat worktree dihapus.
+- `mods/files-edited/` — clone personal panel Files dengan tombol **Open in VS Code**.
+- `mods/new-menu-edited/` — clone personal menu tambah item/space/worktree.
+- `mods/menu-edited/` — clone personal menu klik kanan terminal.
 - `themes/jamz.json` — tema terminal warna krem/cokelat.
 - `layouts/jamzzz.json` + `layouts/.state/jamzzz.json` — layout utama jamzzz.
 - `settings.json` — pengaturan aplikasi.
@@ -42,6 +43,6 @@ File runtime dan data lokal sengaja di-ignore lewat `.gitignore`:
 - `shared.json`, `data/`, `telemetry/`, `*.sock`, `view.json`, `window.json`, `seen.json`
 - `installed.json`, `keys.json`, `update-notes*`, `icons/`, `frame/`
 - `AGENTS.md`, `herdr.d.ts`, `gpui-kit.d.ts`, `mods/**/jsconfig.json`
-- mod/layout/tema bawaan Herdr yang tidak diubah
+- mod, layout, state layout, dan tema bawaan Herdr (dipulihkan/dikelola aplikasi)
 
-Untuk mod yang diubah (`worktree`, `files`, `new-menu`, `sheet-side`), repo ini menyimpan source yang dimodifikasi; file pendukung bawaan aplikasi tetap dibuat/dikelola oleh Herdr saat instalasi.
+Kustomisasi mod disimpan sebagai mod personal/clone (`worktree-edited`, `new-menu-edited`, `sheet-side-edited`, `files-edited`, `menu-edited`, `inbox`, `sheet-tabs-inbox`), bukan dengan mengubah source shipped langsung. File pendukung bawaan aplikasi dibuat/dikelola oleh Herdr saat instalasi.

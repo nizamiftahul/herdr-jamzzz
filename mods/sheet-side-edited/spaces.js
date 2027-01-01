@@ -468,7 +468,7 @@ export class SpaceList {
   }
 
   menu(w) {
-    openOverlay({ mod: "sheet-side", kind: "popup", width: 216, height: 300, props: { menu: "space", space: w.id } });
+    openOverlay({ mod: "sheet-side-edited", kind: "popup", width: 216, height: 300, props: { menu: "space", space: w.id } });
   }
 
   orderingDue(now, ms) {
@@ -722,9 +722,9 @@ export class SpaceList {
         .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
         .on_click((_e, cx) => {
           cx.stop_propagation();
-          openOverlay({ mod: "worktree", kind: "dialog", width: 440, height: 260, props: { folder: deletePath, action: "remove" } });
+          openOverlay({ mod: "worktree-edited", kind: "dialog", width: 440, height: 260, props: { folder: deletePath, action: "remove" } });
         })
-        .child(svg("mods/sheet-side/trash.svg").size(11).flex_none().text_color(UNRELATED_COLOR))
+        .child(svg("mods/sheet-side-edited/trash.svg").size(11).flex_none().text_color(UNRELATED_COLOR))
         .child(div().text_size(10).font_weight(700).text_color(UNRELATED_COLOR).child("Delete"))
       : null;
     return v_flex()
